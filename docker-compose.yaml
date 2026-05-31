@@ -1,0 +1,47 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      - STOP_TIMEOUT=10m
+      - DELETE_TIMEOUT=1h
+      - GRPC_NETWORK=tcp
+      - GRPC_PORT=50051
+      - GRPC_ADDRESS=beholder:50051
+    ports:
+      - "8080:8080"
+      - "50051:50051"
+
+  protogen:
+    build:
+      context: .
+      dockerfile: gen.proto.Dockerfile
+    volumes:
+      - .:/workspace
+    entrypoint: []
+    command: >
+      /bin/sh -c "find proto -name '*.proto' -print0
+      | xargs -0 protoc -I=.
+      --experimental_allow_proto3_optional
+      --go_out=.
+      --go_opt=module=beholder
+      --go-grpc_out=.
+      --go-grpc_opt=module=beholder
+      &&
+      find proto -name '*.proto' -print0
+      | xargs -0 protoc -I=.
+      --experimental_allow_proto3_optional
+      --gotag_out=.
+      --gotag_opt=module=beholder,inplace=true"
+
+  protodoc:
+    build:
+      context: .
+      dockerfile: gen.doc.Dockerfile
+    volumes:
+      - .:/workspace
+    entrypoint: [ ]
+    command: >
+      /bin/sh -c "mkdir -p doc && 
+      protoc -I. --doc_out=./doc --doc_opt=markdown,index.md proto/*.proto"

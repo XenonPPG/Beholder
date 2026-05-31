@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package beholder_handler;
+
+import "google/protobuf/empty.proto";
+
+option go_package = "beholder/gen/beholder_outer_v1";
+
+service BeholderOuterService {
+  rpc PropagateSignal(ServiceSignal) returns (google.protobuf.Empty);
+}
+
+message ServiceSignal {
+  string id = 1;
+  string signal = 2;
+}

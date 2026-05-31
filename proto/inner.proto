@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package beholder;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/duration.proto";
+
+option go_package = "beholder/gen/beholder_inner_v1";
+
+service BeholderInnerService {
+  rpc Ping(google.protobuf.Empty) returns (google.protobuf.Empty);
+  rpc RegisterService(RegisterServiceRequest) returns (Service);
+  rpc StopWatching(ServiceRequest) returns (google.protobuf.Empty);
+  rpc ListServices(google.protobuf.Empty) returns (ListServicesResponse);
+}
+
+message ServiceRequest {
+  string id = 1;
+}
+
+message RegisterServiceRequest {
+  string id = 1;
+  optional string overrideStopTimeout = 2;
+  optional string overrideDeleteTimeout = 3;
+}
+
+message Service {
+  string id = 1;
+  google.protobuf.Timestamp registered_at = 2;
+  google.protobuf.Duration stop_in = 3;
+  google.protobuf.Duration delete_in = 4;
+}
+
+message ListServicesResponse {
+  repeated Service services = 1;
+}
